@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Springfield R&F | Bookings & Open Play</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Icons + Font -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    .booking-card:hover { border-color: #bef264; transform: translateY(-5px); }
+    .status-pulse { animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+
+    /* Hero */
+    .hero-gradient { background: linear-gradient(0deg, rgba(3,7,18,1) 0%, rgba(3,7,18,0.25) 100%); }
+    /* Sports hover */
+    .sport-hover:hover img { transform: scale(1.1); filter: brightness(1.1); }
+
+    /* Modals */
+    #membership-modal { display: none; }
+    .modal-hidden { display: none; }
+
+    /* Helpers */
+    .hover-lift:hover { transform: translateY(-6px); }
+
+    /* Calendar */
+    .cal-day:hover { background: rgba(190,242,100,.08); }
+    .cal-day.is-today { outline: 2px solid rgba(190,242,100,.55); outline-offset: -2px; }
+    .cal-day.is-selected { background: rgba(190,242,100,.14); border-color: rgba(190,242,100,.7) !important; }
+    .slot-btn[disabled] { opacity: .35; cursor: not-allowed; }
+
+    /* NAV hide on scroll */
+    #navWrap{
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 9999;
+      transform: translateY(0);
+      transition: transform .28s ease, background .28s ease, border-color .28s ease;
+    }
+    #navWrap.is-hidden{ transform: translateY(-110%); }
+    #navWrap.is-solid nav{
+      background: rgba(3,7,18,.88);
+      border-color: rgba(255,255,255,.10);
+    }
+  </style>
+</head>
+
+<body class="bg-gray-950 text-white">
+
+  <!-- NAV (nicer + hide on scroll) -->
+  <div id="navWrap">
+    <nav class="w-full border-b border-white/10 bg-gray-950/45 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-6">
+
+        <!-- Row -->
+        <div class="h-20 flex items-center justify-between">
+
+          <!-- Brand -->
+          <a href="#hero" class="flex items-center gap-3 group">
+            <div class="h-16 w-120 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center overflow-hidden">
+              <img src="ss.png" alt="Springfield R&F" class="h-10 w-auto">
+            </div>
+            <div class="leading-tight">
+              <div class="text-sm font-black uppercase tracking-widest text-white group-hover:text-lime-300 transition">
+                Springfield R&F
+              </div>
+              <div class="text-[11px] font-bold text-white/55">
+                Racquet &amp; Fitness Center
+              </div>
+            </div>
+          </a>
+
+          <!-- Desktop Links -->
+          <div class="hidden lg:flex items-center gap-8 text-[12px] font-black uppercase tracking-widest">
+            <a href="#sports" class="text-white/80 hover:text-lime-300 transition">Sports</a>
+            <a href="#booking" class="text-lime-300 hover:text-white transition">Book</a>
+            <a href="#open-play" class="text-white/80 hover:text-lime-300 transition">Open Play</a>
+            <a href="#fitness" class="text-white/80 hover:text-lime-300 transition">Gym</a>
+            <a href="#testimonials" class="text-white/80 hover:text-lime-300 transition">Reviews</a>
+            <a href="#gallery" class="text-white/80 hover:text-lime-300 transition">Gallery</a>
+            <a href="#trainers" class="text-white/80 hover:text-lime-300 transition">Trainers</a>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex items-center gap-3">
+            <a href="tel:2175550199"
+               class="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-white/80 hover:text-black hover:bg-lime-400 transition text-xs font-black uppercase tracking-widest">
+              <i class="fa-solid fa-phone"></i> Call
+            </a>
+
+            <button
+              onclick="document.getElementById('membership-modal').style.display='flex'"
+              class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-lime-400 text-black font-black uppercase tracking-widest text-xs hover:bg-white transition">
+              <i class="fa-solid fa-bolt"></i> Join Now
+            </button>
+
+            <button id="mobileBtn"
+              class="lg:hidden h-11 w-11 rounded-2xl bg-white/5 border border-white/10 text-white hover:bg-white/10 transition flex items-center justify-center"
+              aria-label="Open menu">
+              <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="modal-hidden pb-6 lg:hidden">
+          <div class="rounded-3xl border border-white/10 bg-gray-950/80 backdrop-blur-xl p-4 shadow-2xl">
+            <div class="grid gap-2 text-sm font-black uppercase tracking-widest">
+              <a href="#hero" class="px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 transition">Home</a>
+              <a href="#sports" class="px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 transition">Sports</a>
+              <a href="#booking" class="px-4 py-3 rounded-2xl bg-lime-400 text-black hover:bg-white transition">Book a Court</a>
+              <a href="#open-play" class="px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 transition">Open Play</a>
+              <a href="#fitness" class="px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 transition">Gym</a>
+              <a href="#testimonials" class="px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 transition">Reviews</a>
+              <a href="#gallery" class="px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 transition">Gallery</a>
+              <a href="#trainers" class="px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 transition">Trainers</a>
+
+              <div class="grid grid-cols-2 gap-3 pt-3">
+                <a href="tel:2175550199"
+                   class="px-4 py-4 rounded-2xl bg-white/5 border border-white/10 text-white hover:bg-white/10 transition text-center">
+                  <i class="fa-solid fa-phone mr-2"></i> Call
+                </a>
+
+                <button
+                  onclick="document.getElementById('membership-modal').style.display='flex'; mobileMenu.style.display='none';"
+                  class="px-4 py-4 rounded-2xl bg-lime-400 text-black hover:bg-white transition text-center">
+                  <i class="fa-solid fa-bolt mr-2"></i> Join
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </nav>
+  </div>
+
+  <!-- HERO -->
+  <header id="hero" class="relative h-screen flex items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 z-0">
+      <img src="https://images.squarespace-cdn.com/content/v1/56c61bd18a65e24fa5d7bba0/b9b2c9de-b56c-4506-9608-7a4eaabcf52d/IMG_1158.jpg?format=2500w"
+        class="w-full h-full object-cover" alt="Main Court" />
+      <div class="absolute inset-0 hero-gradient"></div>
+    </div>
+
+    <div class="relative z-10 text-center px-4">
+      <span class="text-lime-400 font-black tracking-[0.4em] uppercase text-xs mb-4 block">
+        Since 1975 | Springfield, IL
+      </span>
+      <h1 class="text-6xl md:text-9xl font-black uppercase italic leading-[0.85] tracking-tighter mb-8">
+        Unleash <br /><span class="text-transparent" style="-webkit-text-stroke: 1px white;">Your Game.</span>
+      </h1>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="#booking"
+          class="bg-lime-500 text-black px-10 py-4 rounded font-black uppercase italic hover:bg-white transition">
+          Reserve a Court
+        </a>
+        <a href="#sports"
+          class="border border-white/30 backdrop-blur-md px-10 py-4 rounded font-black uppercase italic hover:bg-white hover:text-black transition">
+          Explore Sports
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- SPORTS -->
+  <section id="sports" class="py-24 bg-white text-black">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="mb-16">
+        <h2 class="text-5xl font-black uppercase italic tracking-tighter">
+          The <span class="text-lime-400">Arena</span>
+        </h2>
+        <p class="text-gray-400 italic">Professional facilities for every athlete.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="sport-hover relative h-[450px] rounded-3xl overflow-hidden border border-gray-800">
+          <img src="https://cdn.shopify.com/s/files/1/0683/1249/8453/t/10/assets/tennis-balls--raquet-1080-x-717-px-1696508751894.png?v=1696508753"
+            class="absolute inset-0 w-full h-full object-cover transition duration-500" alt="Tennis" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black p-8 flex flex-col justify-end">
+            <h3 class="text-2xl font-black uppercase italic text-white">Elite Tennis</h3>
+            <p class="text-sm text-gray-300 mb-4">12 Indoor Climate-Controlled Courts.</p>
+            <a href="#booking" class="text-lime-400 font-bold uppercase text-xs tracking-widest">Book Now →</a>
+          </div>
+        </div>
+
+        <div class="sport-hover relative h-[450px] rounded-3xl overflow-hidden border border-gray-800">
+          <img src="https://hartru.com/cdn/shop/files/180-PICKLEFLEXPRO_main_b0783ac5-c852-42d2-81d9-720c033345c8.png?v=1740162296&width=2048"
+            class="absolute inset-0 w-full h-full object-cover transition duration-500" alt="Pickleball" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black p-8 flex flex-col justify-end">
+            <h3 class="text-2xl font-black uppercase italic text-blue-300">Pickleball Pods</h3>
+            <p class="text-sm text-gray-300 mb-4">8 Dedicated courts for the fastest growing sport.</p>
+            <a href="#open-play" class="text-blue-300 font-bold uppercase text-xs tracking-widest">View Schedule →</a>
+          </div>
+        </div>
+
+        <div class="sport-hover relative h-[450px] rounded-3xl overflow-hidden border border-gray-800">
+          <img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80"
+            class="absolute inset-0 w-full h-full object-cover transition duration-500" alt="Hoops" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black p-8 flex flex-col justify-end">
+            <h3 class="text-2xl font-black uppercase italic text-orange-200">NCAA Hoops</h3>
+            <p class="text-sm text-gray-300 mb-4">Regulation hardwood for leagues and open play.</p>
+            <a href="#fitness" class="text-orange-200 font-bold uppercase text-xs tracking-widest">View Hours →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING (WITH REAL CALENDAR GRID) -->
+  <section id="booking" class="py-20 px-6 max-w-7xl mx-auto border-t border-gray-900">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+      <div>
+        <h2 class="text-5xl font-black uppercase italic tracking-tighter">
+          Reserve Your <span class="text-lime-400">Court</span>
+        </h2>
+        <p class="text-gray-400 mt-2 italic text-lg">Members can book up to 7 days in advance.</p>
+      </div>
+
+      <div class="flex space-x-4 mt-6 md:mt-0">
+        <div class="flex items-center space-x-2 bg-gray-900 px-4 py-2 rounded-full border border-gray-800">
+          <span class="w-2 h-2 bg-green-500 rounded-full status-pulse"></span>
+          <span class="text-xs font-bold uppercase">4 Tennis Open</span>
+        </div>
+        <div class="flex items-center space-x-2 bg-gray-900 px-4 py-2 rounded-full border border-gray-800">
+          <span class="w-2 h-2 bg-blue-500 rounded-full status-pulse"></span>
+          <span class="text-xs font-bold uppercase">2 Pickleball Open</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+      <div class="bg-gray-900 rounded-3xl p-8 border border-gray-800 booking-card transition-all duration-300">
+        <div class="flex justify-between items-start mb-6">
+          <div>
+            <i class="fa-solid fa-table-tennis-paddle-ball text-4xl text-lime-400 mb-4"></i>
+            <h3 class="text-2xl font-black uppercase">Tennis Courts</h3>
+          </div>
+          <span class="text-xs bg-white/10 px-3 py-1 rounded text-gray-400 font-bold uppercase">Indoor/Climate</span>
+        </div>
+
+        <div class="space-y-4 mb-8">
+          <div class="flex justify-between text-sm border-b border-gray-800 pb-2">
+            <span class="text-gray-400">Member Rate</span>
+            <span class="font-bold text-lime-400">FREE</span>
+          </div>
+          <div class="flex justify-between text-sm border-b border-gray-800 pb-2">
+            <span class="text-gray-400">Guest Rate</span>
+            <span class="font-bold">$25 / Hour</span>
+          </div>
+        </div>
+
+        <button onclick="setSport('Tennis')"
+          class="w-full bg-white text-black py-4 rounded-xl font-black uppercase hover:bg-lime-500 transition">
+          Select Time Slot
+        </button>
+      </div>
+
+      <div class="bg-gray-900 rounded-3xl p-8 border border-gray-800 booking-card transition-all duration-300">
+        <div class="flex justify-between items-start mb-6">
+          <div>
+            <i class="fa-solid fa-circle-dot text-4xl text-blue-400 mb-4"></i>
+            <h3 class="text-2xl font-black uppercase">Pickleball Pods</h3>
+          </div>
+          <span class="text-xs bg-white/10 px-3 py-1 rounded text-gray-400 font-bold uppercase">8 Dedicated Courts</span>
+        </div>
+
+        <div class="space-y-4 mb-8">
+          <div class="flex justify-between text-sm border-b border-gray-800 pb-2">
+            <span class="text-gray-400">Member Rate</span>
+            <span class="font-bold text-lime-400">FREE</span>
+          </div>
+          <div class="flex justify-between text-sm border-b border-gray-800 pb-2">
+            <span class="text-gray-400">Guest Rate</span>
+            <span class="font-bold">$15 / Hour</span>
+          </div>
+        </div>
+
+        <button onclick="setSport('Pickleball')"
+          class="w-full bg-blue-600 text-white py-4 rounded-xl font-black uppercase hover:bg-blue-400 transition">
+          Select Time Slot
+        </button>
+      </div>
+    </div>
+
+    <!-- Calendar Grid + Slots -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Calendar -->
+      <div class="lg:col-span-7 bg-gray-900 rounded-3xl border border-gray-800 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <div class="text-xs font-black uppercase tracking-widest text-gray-400">Booking Calendar</div>
+            <div class="text-2xl font-black uppercase italic">
+              <span id="calMonthLabel">Month</span>
+              <span class="text-lime-400" id="calSportLabel">Tennis</span>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button id="calPrev" class="bg-white/10 hover:bg-white/20 transition px-4 py-2 rounded-xl font-black uppercase text-xs">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button id="calToday" class="bg-lime-500 text-black hover:bg-white transition px-4 py-2 rounded-xl font-black uppercase text-xs">
+              Today
+            </button>
+            <button id="calNext" class="bg-white/10 hover:bg-white/20 transition px-4 py-2 rounded-xl font-black uppercase text-xs">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-7 gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">
+          <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        </div>
+
+        <div id="calGrid" class="grid grid-cols-7 gap-2"></div>
+
+        <div class="mt-4 flex flex-wrap gap-3 text-xs font-bold uppercase tracking-widest">
+          <span class="inline-flex items-center gap-2 bg-white/10 px-3 py-2 rounded-full border border-gray-800">
+            <span class="w-2 h-2 rounded-full bg-lime-400"></span> Good Availability
+          </span>
+          <span class="inline-flex items-center gap-2 bg-white/10 px-3 py-2 rounded-full border border-gray-800">
+            <span class="w-2 h-2 rounded-full bg-yellow-400"></span> Limited
+          </span>
+          <span class="inline-flex items-center gap-2 bg-white/10 px-3 py-2 rounded-full border border-gray-800">
+            <span class="w-2 h-2 rounded-full bg-red-400"></span> Full
+          </span>
+        </div>
+      </div>
+
+      <!-- Slots -->
+      <div class="lg:col-span-5 bg-gray-900 rounded-3xl border border-gray-800 p-6">
+        <div class="flex items-start justify-between gap-4 mb-4">
+          <div>
+            <div class="text-xs font-black uppercase tracking-widest text-gray-400">Selected</div>
+            <div class="text-2xl font-black uppercase italic">
+              <span id="slotDateLabel">Pick a date</span>
+            </div>
+            <div class="text-sm text-gray-400 italic mt-1">
+              Available times update based on day + sport.
+            </div>
+          </div>
+
+          <div class="text-right">
+            <div class="text-xs font-black uppercase tracking-widest text-gray-400">Sport</div>
+            <div class="text-sm font-black uppercase">
+              <span class="text-lime-400" id="slotSportLabel">Tennis</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="slotGrid"></div>
+
+        <div class="mt-5 bg-black/30 rounded-2xl p-4 border border-gray-800">
+          <div class="flex items-center justify-between">
+            <div class="font-black uppercase text-sm">Summary</div>
+            <div class="text-xs text-gray-400 font-bold uppercase tracking-widest" id="summaryTiny">—</div>
+          </div>
+
+          <div class="mt-3 grid grid-cols-2 gap-3 text-sm">
+            <div class="bg-white/10 rounded-xl p-3 border border-gray-800">
+              <div class="text-[10px] font-black uppercase tracking-widest text-gray-400">Court</div>
+              <select id="courtSelect" class="w-full mt-2 bg-gray-950 rounded-xl p-3 font-bold outline-none border border-gray-800">
+                <option value="Court 1">Court 1</option>
+                <option value="Court 2">Court 2</option>
+                <option value="Court 3">Court 3</option>
+                <option value="Court 4">Court 4</option>
+              </select>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3 border border-gray-800">
+              <div class="text-[10px] font-black uppercase tracking-widest text-gray-400">Type</div>
+              <select id="typeSelect" class="w-full mt-2 bg-gray-950 rounded-xl p-3 font-bold outline-none border border-gray-800">
+                <option value="Member">Member</option>
+                <option value="Guest">Guest</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-3 flex items-center justify-between">
+            <div class="text-xs font-black uppercase tracking-widest text-gray-400">Estimated Total</div>
+            <div class="text-xl font-black" id="estTotal">$0</div>
+          </div>
+
+          <button id="confirmBtn"
+            class="mt-4 w-full bg-lime-500 text-black py-4 rounded-xl font-black uppercase tracking-widest hover:bg-white transition disabled:opacity-40 disabled:cursor-not-allowed"
+            disabled>
+            Confirm Reservation
+          </button>
+
+          <div class="text-[11px] text-gray-400 italic mt-3">
+            Demo calendar (front-end). Hook this to your backend later for real court inventory.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPEN PLAY (enhanced) -->
+  <section id="open-play" class="py-24 bg-white text-black">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 mb-14">
+        <div>
+          <h2 class="text-5xl font-black uppercase italic tracking-tighter leading-none">
+            Pickleball <span class="text-blue-600">Open Play</span>
+          </h2>
+          <p class="text-gray-500 font-bold uppercase text-xs tracking-widest mt-3 italic">
+            No partner? No problem. Show up, rotate, play.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <span class="inline-flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">
+            <span class="w-2 h-2 rounded-full bg-green-500"></span> Live Check-in
+          </span>
+          <span class="inline-flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">
+            <i class="fa-solid fa-repeat text-gray-700"></i> Round Robin
+          </span>
+          <span class="inline-flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">
+            <i class="fa-solid fa-shield-heart text-gray-700"></i> Skill-Based Courts
+          </span>
+        </div>
+      </div>
+
+      <div class="rounded-3xl border border-gray-200 bg-gray-50 p-5 md:p-6 mb-10">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="flex flex-wrap gap-2">
+            <button class="px-4 py-2 rounded-full bg-black text-white text-[10px] font-black uppercase tracking-widest hover:bg-blue-600 transition">This Week</button>
+            <button class="px-4 py-2 rounded-full bg-white border border-gray-300 text-[10px] font-black uppercase tracking-widest hover:bg-gray-100 transition">Today</button>
+            <button class="px-4 py-2 rounded-full bg-white border border-gray-300 text-[10px] font-black uppercase tracking-widest hover:bg-gray-100 transition">Beginner</button>
+            <button class="px-4 py-2 rounded-full bg-white border border-gray-300 text-[10px] font-black uppercase tracking-widest hover:bg-gray-100 transition">Advanced</button>
+            <button class="px-4 py-2 rounded-full bg-white border border-gray-300 text-[10px] font-black uppercase tracking-widest hover:bg-gray-100 transition">Social</button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button class="px-5 py-3 rounded-xl bg-white border border-gray-300 font-black uppercase text-xs hover:bg-black hover:text-white transition">
+              <i class="fa-solid fa-calendar-day mr-2"></i> Add to Calendar
+            </button>
+            <button class="px-5 py-3 rounded-xl bg-blue-600 text-white font-black uppercase text-xs hover:bg-black transition">
+              <i class="fa-solid fa-arrow-right-to-bracket mr-2"></i> Check In
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Card 1 -->
+        <div class="rounded-[2rem] border border-gray-200 shadow-sm hover:shadow-xl transition overflow-hidden">
+          <div class="p-7">
+            <div class="flex items-start justify-between">
+              <div>
+                <div class="text-xs font-black uppercase tracking-widest text-gray-500">Weekly</div>
+                <div class="text-2xl font-black uppercase italic mt-1">Mon / Wed / Fri</div>
+              </div>
+              <span class="inline-flex items-center gap-2 bg-green-100 text-green-800 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">
+                <span class="w-2 h-2 rounded-full bg-green-600"></span> Spots Open
+              </span>
+            </div>
+
+            <div class="mt-6 space-y-3">
+              <div class="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <div>
+                  <div class="text-[10px] font-black uppercase tracking-widest text-gray-500">Time</div>
+                  <div class="text-lg font-black">8:00 AM – 11:00 AM</div>
+                </div>
+                <i class="fa-regular fa-clock text-gray-600 text-xl"></i>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <span class="bg-gray-100 px-3 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">All Levels</span>
+                <span class="bg-gray-100 px-3 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">Round Robin</span>
+                <span class="bg-gray-100 px-3 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">Drop In</span>
+              </div>
+
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-600 font-bold">Courts</span>
+                <span class="font-black">Pods 1–4</span>
+              </div>
+
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-600 font-bold">Check-in</span>
+                <span class="font-black">15 min before</span>
+              </div>
+            </div>
+
+            <div class="mt-7 flex gap-3">
+              <button class="w-full bg-black text-white py-3 rounded-xl font-black uppercase text-xs hover:bg-blue-600 transition">Check In</button>
+              <button class="w-full bg-white border border-gray-300 py-3 rounded-xl font-black uppercase text-xs hover:bg-black hover:text-white transition">Details</button>
+            </div>
+          </div>
+
+          <div class="px-7 py-5 border-t border-gray-200 bg-white">
+            <div class="flex items-center justify-between">
+              <div class="text-[10px] font-black uppercase tracking-widest text-gray-500">Format</div>
+              <div class="text-sm font-black text-gray-800">Rotations every 15 minutes</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="rounded-[2rem] border border-gray-200 shadow-sm hover:shadow-xl transition overflow-hidden">
+          <div class="p-7">
+            <div class="flex items-start justify-between">
+              <div>
+                <div class="text-xs font-black uppercase tracking-widest text-gray-500">Skill</div>
+                <div class="text-2xl font-black uppercase italic mt-1 text-blue-700">Tuesday</div>
+              </div>
+              <span class="inline-flex items-center gap-2 bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">
+                <i class="fa-solid fa-bolt"></i> Advanced
+              </span>
+            </div>
+
+            <div class="mt-6 space-y-3">
+              <div class="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <div>
+                  <div class="text-[10px] font-black uppercase tracking-widest text-gray-500">Time</div>
+                  <div class="text-lg font-black">6:00 PM – 9:00 PM</div>
+                </div>
+                <i class="fa-regular fa-clock text-gray-600 text-xl"></i>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <span class="bg-blue-100 text-blue-700 px-3 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">4.0+</span>
+                <span class="bg-gray-100 px-3 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">Competitive Sets</span>
+                <span class="bg-gray-100 px-3 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">Ratings</span>
+              </div>
+
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-600 font-bold">Courts</span>
+                <span class="font-black">Pods 5–8</span>
+              </div>
+
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-600 font-bold">Spots Left</span>
+                <span class="font-black">8</span>
+              </div>
+            </div>
+
+            <div class="mt-7 flex gap-3">
+              <button class="w-full bg-blue-600 text-white py-3 rounded-xl font-black uppercase text-xs hover:bg-black transition">Check In</button>
+              <button class="w-full bg-white border border-gray-300 py-3 rounded-xl font-black uppercase text-xs hover:bg-black hover:text-white transition">Rules</button>
+            </div>
+          </div>
+
+          <div class="px-7 py-5 border-t border-gray-200 bg-white">
+            <div class="flex items-center justify-between">
+              <div class="text-[10px] font-black uppercase tracking-widest text-gray-500">Note</div>
+              <div class="text-sm font-black text-gray-800">Bring DUPR if available</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="rounded-[2rem] border border-gray-200 shadow-sm hover:shadow-xl transition overflow-hidden">
+          <div class="p-7">
+            <div class="flex items-start justify-between">
+              <div>
+                <div class="text-xs font-black uppercase tracking-widest text-gray-500">Weekend</div>
+                <div class="text-2xl font-black uppercase italic mt-1 text-orange-700">Saturday</div>
+              </div>
+              <span class="inline-flex items-center gap-2 bg-orange-100 text-orange-800 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">
+                <i class="fa-solid fa-people-group"></i> Social
+              </span>
+            </div>
+
+            <div class="mt-6 space-y-3">
+              <div class="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <div>
+                  <div class="text-[10px] font-black uppercase tracking-widest text-gray-500">Time</div>
+                  <div class="text-lg font-black">9:00 AM – 1:00 PM</div>
+                </div>
+                <i class="fa-regular fa-clock text-gray-600 text-xl"></i>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <span class="bg-orange-100 text-orange-700 px-3 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">Family Mixers</span>
+                <span class="bg-gray-100 px-3 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">Beginner Friendly</span>
+                <span class="bg-gray-100 px-3 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">Music</span>
+              </div>
+
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-600 font-bold">Courts</span>
+                <span class="font-black">All Pods</span>
+              </div>
+
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-600 font-bold">Spots Left</span>
+                <span class="font-black">12</span>
+              </div>
+            </div>
+
+            <div class="mt-7 flex gap-3">
+              <button class="w-full bg-black text-white py-3 rounded-xl font-black uppercase text-xs hover:bg-orange-500 transition">Check In</button>
+              <button class="w-full bg-white border border-gray-300 py-3 rounded-xl font-black uppercase text-xs hover:bg-black hover:text-white transition">Invite Friends</button>
+            </div>
+          </div>
+
+          <div class="px-7 py-5 border-t border-gray-200 bg-white">
+            <div class="flex items-center justify-between">
+              <div class="text-[10px] font-black uppercase tracking-widest text-gray-500">Format</div>
+              <div class="text-sm font-black text-gray-800">Mixers + rotations</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="mt-12 rounded-3xl border border-gray-200 overflow-hidden">
+        <div class="bg-black text-white px-6 py-5 flex items-center justify-between">
+          <div class="font-black uppercase tracking-widest text-xs">Quick Schedule Table</div>
+          <div class="text-[10px] font-black uppercase tracking-widest text-white/70">Great for printing</div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="border-b border-gray-200 bg-gray-50">
+                <th class="py-4 px-6 font-black uppercase text-sm">Day</th>
+                <th class="py-4 px-6 font-black uppercase text-sm">Time</th>
+                <th class="py-4 px-6 font-black uppercase text-sm">Level</th>
+                <th class="py-4 px-6 font-black uppercase text-sm">Format</th>
+                <th class="py-4 px-6 font-black uppercase text-sm text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr class="hover:bg-gray-50 transition">
+                <td class="py-5 px-6 font-bold">Mon / Wed / Fri</td>
+                <td class="py-5 px-6">8:00 AM - 11:00 AM</td>
+                <td class="py-5 px-6">
+                  <span class="bg-gray-100 px-3 py-1 rounded text-xs font-bold uppercase tracking-tighter">All Levels</span>
+                </td>
+                <td class="py-5 px-6 text-gray-600">Round Robin</td>
+                <td class="py-5 px-6 text-right">
+                  <button class="bg-black text-white px-4 py-2 rounded text-xs font-black uppercase hover:bg-blue-600 transition">Check In</button>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-gray-50 transition">
+                <td class="py-5 px-6 font-bold">Tuesday</td>
+                <td class="py-5 px-6">6:00 PM - 9:00 PM</td>
+                <td class="py-5 px-6">
+                  <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded text-xs font-bold uppercase tracking-tighter">Advanced (4.0+)</span>
+                </td>
+                <td class="py-5 px-6 text-gray-600">Competitive Sets</td>
+                <td class="py-5 px-6 text-right">
+                  <button class="bg-black text-white px-4 py-2 rounded text-xs font-black uppercase hover:bg-blue-600 transition">Check In</button>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-gray-50 transition">
+                <td class="py-5 px-6 font-bold">Saturday</td>
+                <td class="py-5 px-6">9:00 AM - 1:00 PM</td>
+                <td class="py-5 px-6">
+                  <span class="bg-orange-100 text-orange-700 px-3 py-1 rounded text-xs font-bold uppercase tracking-tighter">Social</span>
+                </td>
+                <td class="py-5 px-6 text-gray-600">Family Mixers</td>
+                <td class="py-5 px-6 text-right">
+                  <button class="bg-black text-white px-4 py-2 rounded text-xs font-black uppercase hover:bg-orange-500 transition">Check In</button>
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials" class="py-24 px-6 max-w-7xl mx-auto border-t border-gray-900">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+      <div>
+        <h2 class="text-5xl font-black uppercase italic tracking-tighter">Member <span class="text-lime-400">Reviews</span></h2>
+        <p class="text-gray-400 mt-2 italic text-lg">Real energy. Real community. Real courts.</p>
+      </div>
+      <div class="flex gap-3 mt-6 md:mt-0">
+        <button id="tPrev" class="bg-white/10 hover:bg-white/20 transition px-5 py-3 rounded-xl font-black uppercase text-xs">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <button id="tNext" class="bg-lime-500 text-black hover:bg-white transition px-5 py-3 rounded-xl font-black uppercase text-xs">
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-gray-900 rounded-3xl border border-gray-800 overflow-hidden">
+      <div id="tTrack" class="flex transition-transform duration-500">
+        <div class="min-w-full p-10 md:p-12">
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-white/10 border border-gray-800 flex items-center justify-center font-black">A</div>
+              <div>
+                <div class="font-black uppercase">Alyssa M.</div>
+                <div class="text-xs text-gray-400 font-bold uppercase tracking-widest">Tennis • Member</div>
+              </div>
+            </div>
+            <div class="text-lime-400">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+          </div>
+          <p class="text-2xl md:text-3xl font-black italic leading-snug">“Courts are always clean, the vibe is elite, and booking is super smooth. Best facility in town.”</p>
+          <div class="mt-8 text-sm text-gray-400 italic">— Indoor courts + coaching made a huge difference.</div>
+        </div>
+
+        <div class="min-w-full p-10 md:p-12">
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-white/10 border border-gray-800 flex items-center justify-center font-black">J</div>
+              <div>
+                <div class="font-black uppercase">Jason R.</div>
+                <div class="text-xs text-gray-400 font-bold uppercase tracking-widest">Pickleball • League</div>
+              </div>
+            </div>
+            <div class="text-lime-400">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+          </div>
+          <p class="text-2xl md:text-3xl font-black italic leading-snug">“Open play is organized, people are friendly, and the pods feel premium. League nights are 🔥.”</p>
+          <div class="mt-8 text-sm text-gray-400 italic">— Great for finding consistent partners.</div>
+        </div>
+
+        <div class="min-w-full p-10 md:p-12">
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-white/10 border border-gray-800 flex items-center justify-center font-black">S</div>
+              <div>
+                <div class="font-black uppercase">Samantha K.</div>
+                <div class="text-xs text-gray-400 font-bold uppercase tracking-widest">Fitness • 24/7</div>
+              </div>
+            </div>
+            <div class="text-lime-400">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+          </div>
+          <p class="text-2xl md:text-3xl font-black italic leading-snug">“The fitness deck is perfect—quiet, clean, and everything you need. Love the whole brand feel.”</p>
+          <div class="mt-8 text-sm text-gray-400 italic">— Elite membership is worth it.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-6 flex justify-center gap-2" id="tDots">
+      <button class="w-2.5 h-2.5 rounded-full bg-lime-400"></button>
+      <button class="w-2.5 h-2.5 rounded-full bg-white/20"></button>
+      <button class="w-2.5 h-2.5 rounded-full bg-white/20"></button>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery" class="py-24 bg-white text-black">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="mb-14">
+        <h2 class="text-5xl font-black uppercase italic tracking-tighter">Photo <span class="text-lime-400">Gallery</span></h2>
+        <p class="text-gray-500 italic">Tap a photo for full view.</p>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-5">
+        <button class="group relative rounded-3xl overflow-hidden border border-gray-200" onclick="openLightbox(0)">
+          <img class="w-full h-56 md:h-72 object-cover group-hover:scale-105 transition duration-500"
+            src="https://images.squarespace-cdn.com/content/v1/56c61bd18a65e24fa5d7bba0/1456247955085-WF6IKEXADOY51615LPHL/image-asset.png" alt="Gallery 1">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
+          <div class="absolute bottom-5 left-5 text-white font-black uppercase text-xs tracking-widest opacity-0 group-hover:opacity-100 transition">Courts • Indoor</div>
+        </button>
+
+        <button class="group relative rounded-3xl overflow-hidden border border-gray-200" onclick="openLightbox(1)">
+          <img class="w-full h-56 md:h-72 object-cover group-hover:scale-105 transition duration-500"
+            src="https://images.squarespace-cdn.com/content/v1/56c61bd18a65e24fa5d7bba0/00b68b32-9fa9-4ca8-af93-49ff4b9e599d/image_50382337.JPG" alt="Gallery 2">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
+          <div class="absolute bottom-5 left-5 text-white font-black uppercase text-xs tracking-widest opacity-0 group-hover:opacity-100 transition">Fitness • Deck</div>
+        </button>
+
+        <button class="group relative rounded-3xl overflow-hidden border border-gray-200" onclick="openLightbox(2)">
+          <img class="w-full h-56 md:h-72 object-cover group-hover:scale-105 transition duration-500"
+            src="https://img.p.mapq.st/?url=https://media-cdn.tripadvisor.com/media/photo-o/13/2c/21/1c/precor-cardio-machines.jpg?w=3840&q=75" alt="Gallery 3">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
+          <div class="absolute bottom-5 left-5 text-white font-black uppercase text-xs tracking-widest opacity-0 group-hover:opacity-100 transition">Lessons • Coaching</div>
+        </button>
+
+        <button class="group relative rounded-3xl overflow-hidden border border-gray-200" onclick="openLightbox(3)">
+          <img class="w-full h-56 md:h-72 object-cover group-hover:scale-105 transition duration-500"
+            src="https://images.squarespace-cdn.com/content/v1/56c61bd18a65e24fa5d7bba0/1705003745824-2PXED3VA8PV1PSG2NWNX/IMG_3429.jpg?format=1500w" alt="Gallery 4">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
+          <div class="absolute bottom-5 left-5 text-white font-black uppercase text-xs tracking-widest opacity-0 group-hover:opacity-100 transition">League • Nights</div>
+        </button>
+
+        <button class="group relative rounded-3xl overflow-hidden border border-gray-200" onclick="openLightbox(4)">
+          <img class="w-full h-56 md:h-72 object-cover group-hover:scale-105 transition duration-500"
+            src="https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1200&q=80" alt="Gallery 5">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
+          <div class="absolute bottom-5 left-5 text-white font-black uppercase text-xs tracking-widest opacity-0 group-hover:opacity-100 transition">Hoops • Gym</div>
+        </button>
+
+        <button class="group relative rounded-3xl overflow-hidden border border-gray-200" onclick="openLightbox(5)">
+          <img class="w-full h-56 md:h-72 object-cover group-hover:scale-105 transition duration-500"
+            src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=1200&q=80" alt="Gallery 6">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
+          <div class="absolute bottom-5 left-5 text-white font-black uppercase text-xs tracking-widest opacity-0 group-hover:opacity-100 transition">Lounge • Community</div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRAINERS -->
+  <section id="trainers" class="py-24 px-6 max-w-7xl mx-auto border-t border-gray-900">
+    <div class="mb-14">
+      <h2 class="text-5xl font-black uppercase italic tracking-tighter">Trainer <span class="text-lime-400">Bios</span></h2>
+      <p class="text-gray-400 italic mt-2">Certified coaches. Smart programs. Real results.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="bg-gray-900 rounded-3xl border border-gray-800 overflow-hidden hover-lift transition">
+        <div class="h-48 bg-white/5 relative">
+          <img class="absolute inset-0 w-full h-full object-cover opacity-80"
+            src="https://images.unsplash.com/photo-1534367610401-9f5ed68180aa?auto=format&fit=crop&w=1200&q=80" alt="Coach 1">
+          <div class="absolute inset-0 bg-gradient-to-t from-gray-950 to-transparent"></div>
+          <div class="absolute bottom-5 left-6">
+            <div class="text-xs text-gray-300 font-bold uppercase tracking-widest">Tennis • Strategy</div>
+            <div class="text-2xl font-black uppercase italic">Coach Avery</div>
+          </div>
+        </div>
+        <div class="p-6">
+          <p class="text-gray-300 text-sm leading-6">Former collegiate player focused on footwork, serve patterns, and match IQ. Great for adult improvers.</p>
+          <div class="mt-4 flex flex-wrap gap-2 text-[10px] font-black uppercase tracking-widest text-gray-300">
+            <span class="bg-white/10 px-3 py-2 rounded-full border border-gray-800">Private</span>
+            <span class="bg-white/10 px-3 py-2 rounded-full border border-gray-800">Juniors</span>
+            <span class="bg-white/10 px-3 py-2 rounded-full border border-gray-800">Video Review</span>
+          </div>
+          <button class="mt-5 w-full bg-white text-black py-3 rounded-xl font-black uppercase text-xs hover:bg-lime-500 transition">Request Session</button>
+        </div>
+      </div>
+
+      <div class="bg-gray-900 rounded-3xl border border-gray-800 overflow-hidden hover-lift transition">
+        <div class="h-48 bg-white/5 relative">
+          <img class="absolute inset-0 w-full h-full object-cover opacity-80"
+            src="https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=1200&q=80" alt="Coach 2">
+          <div class="absolute inset-0 bg-gradient-to-t from-gray-950 to-transparent"></div>
+          <div class="absolute bottom-5 left-6">
+            <div class="text-xs text-gray-300 font-bold uppercase tracking-widest">Pickleball • Clinics</div>
+            <div class="text-2xl font-black uppercase italic text-blue-200">Coach Blake</div>
+          </div>
+        </div>
+        <div class="p-6">
+          <p class="text-gray-300 text-sm leading-6">High-energy drills for dinks, resets, and speed-ups. Runs advanced open play rotations + league prep.</p>
+          <div class="mt-4 flex flex-wrap gap-2 text-[10px] font-black uppercase tracking-widest text-gray-300">
+            <span class="bg-white/10 px-3 py-2 rounded-full border border-gray-800">Group Clinics</span>
+            <span class="bg-white/10 px-3 py-2 rounded-full border border-gray-800">Advanced</span>
+            <span class="bg-white/10 px-3 py-2 rounded-full border border-gray-800">League</span>
+          </div>
+          <button class="mt-5 w-full bg-blue-600 text-white py-3 rounded-xl font-black uppercase text-xs hover:bg-blue-400 transition">View Clinics</button>
+        </div>
+      </div>
+
+      <div class="bg-gray-900 rounded-3xl border border-gray-800 overflow-hidden hover-lift transition">
+        <div class="h-48 bg-white/5 relative">
+          <img class="absolute inset-0 w-full h-full object-cover opacity-80"
+            src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1200&q=80" alt="Coach 3">
+          <div class="absolute inset-0 bg-gradient-to-t from-gray-950 to-transparent"></div>
+          <div class="absolute bottom-5 left-6">
+            <div class="text-xs text-gray-300 font-bold uppercase tracking-widest">Strength • Mobility</div>
+            <div class="text-2xl font-black uppercase italic text-lime-300">Coach Jordan</div>
+          </div>
+        </div>
+        <div class="p-6">
+          <p class="text-gray-300 text-sm leading-6">Athletic performance: mobility, speed, and injury-prevention for racquet athletes + hoopers.</p>
+          <div class="mt-4 flex flex-wrap gap-2 text-[10px] font-black uppercase tracking-widest text-gray-300">
+            <span class="bg-white/10 px-3 py-2 rounded-full border border-gray-800">Strength</span>
+            <span class="bg-white/10 px-3 py-2 rounded-full border border-gray-800">Mobility</span>
+            <span class="bg-white/10 px-3 py-2 rounded-full border border-gray-800">Recovery</span>
+          </div>
+          <button class="mt-5 w-full bg-white text-black py-3 rounded-xl font-black uppercase text-xs hover:bg-lime-500 transition">Build a Program</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FITNESS (enhanced) -->
+  <section id="fitness" class="py-24 bg-white text-black">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-14">
+        <div>
+          <h2 class="text-5xl font-black uppercase italic tracking-tighter">Fitness & <span class="text-lime-400">Training</span></h2>
+          <p class="text-gray-500 italic mt-2 text-lg">Strength, cardio, and open gym — built for athletes.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <span class="inline-flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest">
+            <span class="w-2 h-2 rounded-full bg-lime-400"></span> 24/7 Elite Access
+          </span>
+          <span class="inline-flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest">
+            <span class="w-2 h-2 rounded-full bg-black"></span> Performance Ready
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+        <div class="relative rounded-[2rem] overflow-hidden group border border-gray-200 shadow-sm hover:shadow-xl transition">
+          <img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1400&q=80"
+               class="w-full h-[420px] object-cover group-hover:scale-105 transition duration-700"
+               alt="Main Gym Hoops" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+
+          <div class="absolute top-6 left-6">
+            <div class="bg-white/15 backdrop-blur-md border border-white/20 text-white px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">
+              <i class="fa-solid fa-basketball mr-2"></i> Open Gym
+            </div>
+          </div>
+
+          <div class="absolute inset-0 p-8 flex flex-col justify-end">
+            <h4 class="text-4xl font-black uppercase italic text-white leading-none">Main Gym Hoops</h4>
+            <p class="text-gray-200 mt-3 max-w-md">Regulation hardwood for runs, leagues, and skill sessions. Great lighting, great energy.</p>
+
+            <div class="flex flex-wrap gap-2 mt-5">
+              <span class="bg-white/10 border border-white/20 text-white px-3 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">Mon–Fri until 4 PM</span>
+              <span class="bg-white/10 border border-white/20 text-white px-3 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">Full Court</span>
+              <span class="bg-white/10 border border-white/20 text-white px-3 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">League Nights</span>
+            </div>
+
+            <div class="mt-7 flex flex-col sm:flex-row gap-3">
+              <button class="bg-white text-black px-6 py-3 rounded-xl font-black uppercase text-xs hover:bg-lime-500 transition w-full sm:w-auto">View Ball Schedule</button>
+              <button class="bg-white/10 text-white border border-white/20 px-6 py-3 rounded-xl font-black uppercase text-xs hover:bg-white hover:text-black transition w-full sm:w-auto">Join a Run</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative rounded-[2rem] overflow-hidden group border border-gray-200 shadow-sm hover:shadow-xl transition">
+          <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80"
+               class="w-full h-[420px] object-cover group-hover:scale-105 transition duration-700"
+               alt="Fitness Deck" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+
+          <div class="absolute top-6 left-6">
+            <div class="bg-lime-500 text-black px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">
+              <i class="fa-solid fa-dumbbell mr-2"></i> 24/7 Elite
+            </div>
+          </div>
+
+          <div class="absolute inset-0 p-8 flex flex-col justify-end">
+            <h4 class="text-4xl font-black uppercase italic text-lime-300 leading-none">Fitness Deck</h4>
+            <p class="text-gray-200 mt-3 max-w-md">Full cardio line, power racks, functional zone, and recovery tools — built for serious training.</p>
+
+            <div class="flex flex-wrap gap-2 mt-5">
+              <span class="bg-white/10 border border-white/20 text-white px-3 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">Power Racks</span>
+              <span class="bg-white/10 border border-white/20 text-white px-3 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">Cardio + HIIT</span>
+              <span class="bg-white/10 border border-white/20 text-white px-3 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">Mobility Zone</span>
+            </div>
+
+            <div class="mt-7 flex flex-col sm:flex-row gap-3">
+              <button class="bg-lime-500 text-black px-6 py-3 rounded-xl font-black uppercase text-xs hover:bg-white transition w-full sm:w-auto">View Equipment</button>
+              <button class="bg-white/10 text-white border border-white/20 px-6 py-3 rounded-xl font-black uppercase text-xs hover:bg-white hover:text-black transition w-full sm:w-auto">Book a Trainer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-12 rounded-3xl border border-gray-200 bg-gray-50 px-8 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div>
+          <div class="text-xs font-black uppercase tracking-widest text-gray-500">Performance Perks</div>
+          <div class="text-2xl font-black uppercase italic mt-1">Add-on training plans + recovery sessions</div>
+          <p class="text-gray-600 mt-1">Ask the front desk about weekly programs, small-group training, and athlete mobility sessions.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <a href="#hero"
+             class="bg-black text-white px-6 py-3 rounded-xl font-black uppercase text-xs hover:bg-lime-500 hover:text-black transition text-center">
+            Back to Top
+          </a>
+          <a href="#trainers"
+             class="bg-white text-black border border-gray-300 px-6 py-3 rounded-xl font-black uppercase text-xs hover:bg-black hover:text-white transition text-center">
+            Meet Trainers
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEMBERSHIP MODAL -->
+  <div id="membership-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+    <div class="bg-white text-black p-10 rounded-[2rem] max-w-lg w-full relative">
+      <button onclick="document.getElementById('membership-modal').style.display='none'" class="absolute top-6 right-6 text-2xl font-bold">×</button>
+      <div class="text-center">
+        <h3 class="text-4xl font-black uppercase italic mb-4">Join The Club</h3>
+        <p class="text-gray-500 mb-8 italic text-sm">Get your first 3 days for free. Experience Springfield's premier facility.</p>
+        <form class="space-y-4">
+          <input type="text" placeholder="Full Name" class="w-full p-4 bg-gray-100 rounded-xl outline-none focus:ring-2 ring-lime-500">
+          <input type="email" placeholder="Email Address" class="w-full p-4 bg-gray-100 rounded-xl outline-none focus:ring-2 ring-lime-500">
+          <button class="w-full bg-black text-white py-4 rounded-xl font-black uppercase tracking-widest hover:bg-lime-500 transition">Get Guest Pass</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox" class="fixed inset-0 z-[120] modal-hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+    <div class="relative w-full max-w-5xl">
+      <button onclick="closeLightbox()" class="absolute -top-3 right-0 translate-y-[-100%] text-white text-3xl font-black">×</button>
+      <div class="bg-gray-900 border border-gray-800 rounded-3xl overflow-hidden">
+        <img id="lightboxImg" class="w-full max-h-[80vh] object-contain bg-black" alt="Expanded">
+        <div class="p-4 flex items-center justify-between">
+          <div class="text-xs font-black uppercase tracking-widest text-gray-300" id="lightboxCaption">Photo</div>
+          <div class="flex gap-2">
+            <button onclick="lbPrev()" class="bg-white/10 hover:bg-white/20 transition px-4 py-2 rounded-xl font-black uppercase text-xs">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button onclick="lbNext()" class="bg-lime-500 text-black hover:bg-white transition px-4 py-2 rounded-xl font-black uppercase text-xs">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER (nicer + logo) -->
+  <footer class="bg-black border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-6 py-16">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
+
+        <!-- Brand -->
+        <div class="md:col-span-5">
+          <div class="flex items-center gap-4">
+  <div class="h-16 w-120 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center overflow-hidden">
+              <img src="ss.png" alt="Springfield R&F" class="h-10 w-auto">
+            </div>           
+            <div>
+              <div class="text-lg font-black uppercase tracking-widest">
+                Springfield <span class="text-lime-400">R&amp;F</span>
+              </div>
+              <div class="text-sm text-white/60 font-bold">Racquet &amp; Fitness Center</div>
+            </div>
+          </div>
+
+          <p class="mt-6 text-white/60 leading-7 max-w-lg">
+            Premium courts, organized open play, elite training, and a fitness deck built for athletes.
+            Book a court, join open play, or get started with a trainer today.
+          </p>
+
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="tel:2175550199" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-white/80 hover:bg-lime-400 hover:text-black transition text-sm font-black uppercase tracking-widest">
+              <i class="fa-solid fa-phone"></i> (217) 555-0199
+            </a>
+            <a href="mailto:info@springfieldrf.com" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-white/80 hover:bg-white hover:text-black transition text-sm font-black uppercase tracking-widest">
+              <i class="fa-solid fa-envelope"></i> Email
+            </a>
+          </div>
+
+          <div class="mt-8 flex items-center gap-4 text-white/70">
+            <a class="h-11 w-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white hover:text-black transition" href="#" aria-label="Facebook">
+              <i class="fa-brands fa-facebook-f"></i>
+            </a>
+            <a class="h-11 w-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white hover:text-black transition" href="#" aria-label="Instagram">
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+            <a class="h-11 w-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white hover:text-black transition" href="#" aria-label="YouTube">
+              <i class="fa-brands fa-youtube"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Links -->
+        <div class="md:col-span-3">
+          <div class="text-xs font-black uppercase tracking-widest text-white/60">Quick Links</div>
+          <div class="mt-4 grid gap-3 text-sm font-bold text-white/70">
+            <a class="hover:text-lime-300 transition" href="#sports">Sports</a>
+            <a class="hover:text-lime-300 transition" href="#booking">Book a Court</a>
+            <a class="hover:text-lime-300 transition" href="#open-play">Open Play</a>
+            <a class="hover:text-lime-300 transition" href="#fitness">Gym</a>
+            <a class="hover:text-lime-300 transition" href="#gallery">Gallery</a>
+            <a class="hover:text-lime-300 transition" href="#trainers">Trainers</a>
+          </div>
+        </div>
+
+        <!-- Hours + Address -->
+        <div class="md:col-span-4">
+          <div class="text-xs font-black uppercase tracking-widest text-white/60">Visit</div>
+
+          <div class="mt-4 rounded-3xl bg-white/5 border border-white/10 p-6">
+            <div class="flex items-start gap-3">
+              <i class="fa-solid fa-location-dot text-lime-400 mt-1"></i>
+              <div>
+                <div class="text-sm font-black uppercase tracking-widest">Address</div>
+                <div class="text-white/70 mt-1">123 Racquet Lane, Springfield, IL</div>
+              </div>
+            </div>
+
+            <div class="mt-5 h-px bg-white/10"></div>
+
+            <div class="mt-5 flex items-start gap-3">
+              <i class="fa-solid fa-clock text-lime-400 mt-1"></i>
+              <div class="w-full">
+                <div class="text-sm font-black uppercase tracking-widest">Hours</div>
+                <div class="mt-2 grid gap-2 text-white/70 text-sm">
+                  <div class="flex justify-between"><span>Mon–Fri</span><span class="font-black text-white/90">6 AM – 10 PM</span></div>
+                  <div class="flex justify-between"><span>Saturday</span><span class="font-black text-white/90">7 AM – 9 PM</span></div>
+                  <div class="flex justify-between"><span>Sunday</span><span class="font-black text-white/90">8 AM – 8 PM</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 flex gap-3">
+              <a href="#booking" class="w-full text-center bg-lime-400 text-black px-5 py-3 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-white transition">
+                Book Now
+              </a>
+              <button onclick="document.getElementById('membership-modal').style.display='flex'" class="w-full bg-white/5 border border-white/10 text-white px-5 py-3 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-white hover:text-black transition">
+                Join
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-12 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="text-white/50 text-sm font-bold">
+          © <span id="year"></span> Springfield R&amp;F. All rights reserved.
+        </div>
+        <a href="#hero" class="inline-flex items-center gap-2 text-white/60 hover:text-lime-300 transition text-sm font-black uppercase tracking-widest">
+          Back to top <i class="fa-solid fa-arrow-up"></i>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script>
+    // ===== Footer year =====
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ========= Mobile menu =========
+    const mobileBtn = document.getElementById('mobileBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    if (mobileBtn && mobileMenu) {
+      mobileBtn.addEventListener('click', () => {
+        mobileMenu.style.display = (mobileMenu.style.display === 'block') ? 'none' : 'block';
+      });
+      mobileMenu.querySelectorAll('a').forEach(a =>
+        a.addEventListener('click', () => mobileMenu.style.display = 'none')
+      );
+    }
+
+    // ========= Nav hide on scroll + solid after hero =========
+    const navWrap = document.getElementById('navWrap');
+    let lastY = window.scrollY;
+    const solidAt = 80;     // when nav becomes solid
+    const hideAt  = 140;    // don't hide too early
+
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+
+      // Solid style after some scroll
+      if (y > solidAt) navWrap.classList.add('is-solid');
+      else navWrap.classList.remove('is-solid');
+
+      // Hide on scroll down, show on scroll up
+      const goingDown = y > lastY;
+      if (goingDown && y > hideAt) navWrap.classList.add('is-hidden');
+      else navWrap.classList.remove('is-hidden');
+
+      // If mobile menu open and scrolling down, close it (optional)
+      if (goingDown && mobileMenu && mobileMenu.style.display === 'block') {
+        mobileMenu.style.display = 'none';
+      }
+
+      lastY = y;
+    }, { passive: true });
+
+    // ========= Testimonials slider =========
+    const tTrack = document.getElementById('tTrack');
+    const tDots = document.getElementById('tDots')?.querySelectorAll('button') || [];
+    const tPrev = document.getElementById('tPrev');
+    const tNext = document.getElementById('tNext');
+    let tIndex = 0;
+    const tCount = 3;
+
+    function updateTestimonial() {
+      tTrack.style.transform = `translateX(-${tIndex * 100}%)`;
+      tDots.forEach((d, i) => d.className = `w-2.5 h-2.5 rounded-full ${i === tIndex ? 'bg-lime-400' : 'bg-white/20'}`);
+    }
+    tPrev?.addEventListener('click', () => { tIndex = (tIndex - 1 + tCount) % tCount; updateTestimonial(); });
+    tNext?.addEventListener('click', () => { tIndex = (tIndex + 1) % tCount; updateTestimonial(); });
+    tDots.forEach((d, i) => d.addEventListener('click', () => { tIndex = i; updateTestimonial(); }));
+    setInterval(() => { tIndex = (tIndex + 1) % tCount; updateTestimonial(); }, 6500);
+
+    // ========= Gallery lightbox =========
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+
+    const galleryItems = [
+      { src: "https://images.squarespace-cdn.com/content/v1/56c61bd18a65e24fa5d7bba0/1456247955085-WF6IKEXADOY51615LPHL/image-asset.png", cap: "Courts • Indoor" },
+      { src: "https://images.squarespace-cdn.com/content/v1/56c61bd18a65e24fa5d7bba0/00b68b32-9fa9-4ca8-af93-49ff4b9e599d/image_50382337.JPG", cap: "Fitness • Deck" },
+      { src: "https://img.p.mapq.st/?url=https://media-cdn.tripadvisor.com/media/photo-o/13/2c/21/1c/precor-cardio-machines.jpg?w=3840&q=75", cap: "Lessons • Coaching" },
+      { src: "https://images.squarespace-cdn.com/content/v1/56c61bd18a65e24fa5d7bba0/1705003745824-2PXED3VA8PV1PSG2NWNX/IMG_3429.jpg?format=1500w", cap: "League • Nights" },
+      { src: "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1600&q=80", cap: "Hoops • Gym" },
+      { src: "https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=1600&q=80", cap: "Lounge • Community" },
+    ];
+    let lbIndex = 0;
+
+    function openLightbox(i) {
+      lbIndex = i;
+      lightboxImg.src = galleryItems[lbIndex].src;
+      lightboxCaption.textContent = galleryItems[lbIndex].cap;
+      lightbox.style.display = 'flex';
+    }
+    function closeLightbox() { lightbox.style.display = 'none'; }
+    function lbPrev() { lbIndex = (lbIndex - 1 + galleryItems.length) % galleryItems.length; openLightbox(lbIndex); }
+    function lbNext() { lbIndex = (lbIndex + 1) % galleryItems.length; openLightbox(lbIndex); }
+
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+
+    // expose lightbox funcs
+    window.openLightbox = openLightbox;
+    window.closeLightbox = closeLightbox;
+    window.lbPrev = lbPrev;
+    window.lbNext = lbNext;
+
+    // ========= Booking Calendar Grid =========
+    const calGrid = document.getElementById('calGrid');
+    const calMonthLabel = document.getElementById('calMonthLabel');
+    const calSportLabel = document.getElementById('calSportLabel');
+    const slotDateLabel = document.getElementById('slotDateLabel');
+    const slotSportLabel = document.getElementById('slotSportLabel');
+    const slotGrid = document.getElementById('slotGrid');
+    const summaryTiny = document.getElementById('summaryTiny');
+    const estTotal = document.getElementById('estTotal');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const courtSelect = document.getElementById('courtSelect');
+    const typeSelect = document.getElementById('typeSelect');
+
+    const calPrev = document.getElementById('calPrev');
+    const calNext = document.getElementById('calNext');
+    const calToday = document.getElementById('calToday');
+
+    let currentSport = 'Tennis';
+    let viewDate = new Date();
+    let selectedDate = null;
+    let selectedTime = null;
+
+    const TIME_SLOTS = {
+      Tennis: ["6:00 AM", "7:00 AM", "8:00 AM", "9:00 AM", "4:00 PM", "5:00 PM", "6:00 PM", "7:00 PM", "8:00 PM"],
+      Pickleball: ["7:00 AM", "8:00 AM", "9:00 AM", "10:00 AM", "5:00 PM", "6:00 PM", "7:00 PM", "8:00 PM"]
+    };
+
+    const RATES = {
+      Tennis: { Member: 0, Guest: 25 },
+      Pickleball: { Member: 0, Guest: 15 }
+    };
+
+    function availabilityLevel(dateObj) {
+      const y = dateObj.getFullYear(), m = dateObj.getMonth(), d = dateObj.getDate();
+      const seed = (y * 10000 + (m + 1) * 100 + d);
+      const mod = (seed + (currentSport === 'Tennis' ? 11 : 23)) % 10;
+      if (mod <= 5) return 'good';
+      if (mod <= 7) return 'limited';
+      return 'full';
+    }
+
+    function slotAvailability(dateObj, timeStr) {
+      const t = timeStr.replace(/[^0-9]/g, '');
+      const seed = (dateObj.getFullYear() * 10000 + (dateObj.getMonth()+1)*100 + dateObj.getDate() + parseInt(t || '0', 10));
+      const mod = (seed + (currentSport === 'Tennis' ? 7 : 17)) % 9;
+      const dayLevel = availabilityLevel(dateObj);
+      if (dayLevel === 'full') return mod < 2;
+      if (dayLevel === 'limited') return mod < 5;
+      return mod < 7;
+    }
+
+    function fmtMonthYear(dateObj) {
+      return dateObj.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+    }
+
+    function isSameDay(a, b) {
+      return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+
+    function renderCalendar() {
+      calMonthLabel.textContent = fmtMonthYear(viewDate);
+      calSportLabel.textContent = currentSport;
+      slotSportLabel.textContent = currentSport;
+
+      const year = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+      const first = new Date(year, month, 1);
+      const last = new Date(year, month + 1, 0);
+      const startDay = first.getDay();
+      const totalDays = last.getDate();
+
+      calGrid.innerHTML = '';
+
+      for (let i = 0; i < startDay; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'h-20 rounded-2xl border border-transparent';
+        calGrid.appendChild(blank);
+      }
+
+      const today = new Date();
+
+      for (let day = 1; day <= totalDays; day++) {
+        const dateObj = new Date(year, month, day);
+        const level = availabilityLevel(dateObj);
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'cal-day h-20 rounded-2xl border border-gray-800 bg-gray-950/40 text-left p-3 transition';
+        if (isSameDay(dateObj, today)) cell.classList.add('is-today');
+        if (selectedDate && isSameDay(dateObj, selectedDate)) cell.classList.add('is-selected');
+
+        const dot = level === 'good' ? 'bg-lime-400' : (level === 'limited' ? 'bg-yellow-400' : 'bg-red-400');
+
+        cell.innerHTML = `
+          <div class="flex items-start justify-between">
+            <div class="text-sm font-black">${day}</div>
+            <span class="w-2 h-2 rounded-full ${dot} mt-1"></span>
+          </div>
+          <div class="mt-2 text-[10px] font-black uppercase tracking-widest text-gray-400">
+            ${level === 'good' ? 'Good' : (level === 'limited' ? 'Limited' : 'Full')}
+          </div>
+        `;
+
+        cell.addEventListener('click', () => {
+          selectedDate = dateObj;
+          selectedTime = null;
+          confirmBtn.disabled = true;
+          renderCalendar();
+          renderSlotsForDay();
+          updateSummary();
+        });
+
+        calGrid.appendChild(cell);
+      }
+
+      if (selectedDate && (selectedDate.getMonth() !== month || selectedDate.getFullYear() !== year)) {
+        selectedDate = null;
+        selectedTime = null;
+        slotDateLabel.textContent = 'Pick a date';
+        slotGrid.innerHTML = '';
+        confirmBtn.disabled = true;
+        updateSummary();
+      }
+    }
+
+    function renderSlotsForDay() {
+      slotGrid.innerHTML = '';
+      if (!selectedDate) {
+        slotDateLabel.textContent = 'Pick a date';
+        return;
+      }
+
+      slotDateLabel.textContent = selectedDate.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+
+      const times = TIME_SLOTS[currentSport] || [];
+      times.forEach(time => {
+        const open = slotAvailability(selectedDate, time);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'slot-btn bg-white/10 hover:bg-white/15 transition border border-gray-800 rounded-2xl p-4 text-left';
+        btn.disabled = !open;
+
+        const active = selectedTime === time;
+        if (active) btn.classList.add('border-lime-400');
+
+        btn.innerHTML = `
+          <div class="text-xs font-black uppercase tracking-widest text-gray-400">Time</div>
+          <div class="text-lg font-black mt-1 ${open ? 'text-white' : 'text-gray-400'}">${time}</div>
+          <div class="mt-2 text-[10px] font-black uppercase tracking-widest ${open ? 'text-lime-400' : 'text-red-300'}">
+            ${open ? 'Available' : 'Unavailable'}
+          </div>
+        `;
+
+        btn.addEventListener('click', () => {
+          selectedTime = time;
+          confirmBtn.disabled = false;
+          renderSlotsForDay();
+          updateSummary();
+        });
+
+        slotGrid.appendChild(btn);
+      });
+    }
+
+    function updateSummary() {
+      const type = typeSelect.value;
+      const rate = RATES[currentSport]?.[type] ?? 0;
+
+      if (!selectedDate || !selectedTime) {
+        summaryTiny.textContent = '—';
+        estTotal.textContent = '$0';
+        return;
+      }
+
+      const court = courtSelect.value;
+      summaryTiny.textContent = `${currentSport} • ${court} • ${selectedTime}`;
+      estTotal.textContent = rate === 0 ? '$0 (Member)' : `$${rate} (Guest/hr)`;
+    }
+
+    function setSport(sport) {
+      currentSport = sport;
+      calSportLabel.textContent = currentSport;
+      slotSportLabel.textContent = currentSport;
+
+      selectedTime = null;
+      confirmBtn.disabled = true;
+      renderCalendar();
+      renderSlotsForDay();
+      updateSummary();
+
+      document.getElementById('booking').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    window.setSport = setSport;
+
+    calPrev.addEventListener('click', () => {
+      viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    calNext.addEventListener('click', () => {
+      viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
+      renderCalendar();
+    });
+    calToday.addEventListener('click', () => {
+      viewDate = new Date();
+      selectedDate = new Date();
+      selectedTime = null;
+      confirmBtn.disabled = true;
+      renderCalendar();
+      renderSlotsForDay();
+      updateSummary();
+    });
+
+    courtSelect.addEventListener('change', updateSummary);
+    typeSelect.addEventListener('change', updateSummary);
+
+    confirmBtn.addEventListener('click', () => {
+      const type = typeSelect.value;
+      const rate = RATES[currentSport]?.[type] ?? 0;
+      const msg = [
+        `✅ Booking Request`,
+        `Sport: ${currentSport}`,
+        `Date: ${selectedDate.toDateString()}`,
+        `Time: ${selectedTime}`,
+        `Court: ${courtSelect.value}`,
+        `Type: ${type}`,
+        `Estimated: ${rate === 0 ? '$0 (Member)' : '$' + rate + ' (Guest/hr)'}`
+      ].join('\n');
+      alert(msg);
+    });
+
+    (function init() {
+      setSport('Tennis');
+      renderCalendar();
+      updateSummary();
+    })();
+  </script>
+</body>
+</html>
